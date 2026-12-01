@@ -482,10 +482,10 @@ export const CAREER_JOURNEY: CareerMilestone[] = [
       id: 'Full-Stack Developer & System Analyst',
     },
     organization: {
-      en: 'Independent Practice · Abianbase, Bali',
-      id: 'Praktik Independen · Abianbase, Bali',
+      en: 'Independent Practice · Bali',
+      id: 'Praktik Independen · Bali',
     },
-    location: 'Abianbase, Bali · Remote',
+    location: 'Bali · Remote',
     summary: {
       en: 'End-to-end system analysis, scalable full-stack architecture, and interactive 3D web experiences combining engineering rigor with refined visual craft.',
       id: 'Analisis sistem menyeluruh, arsitektur full-stack skalabel, serta pengalaman web 3D interaktif yang memadukan ketelitian teknis dan estetika modern.',

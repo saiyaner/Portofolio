@@ -3,13 +3,13 @@
  * Edit these values directly to update personal details, links, and CV path.
  */
 export const PROFILE = {
-  fullName: 'Ida Bagus Putu Angga Lesmana',
+  fullName: 'Angga Lesmana',
   brandName: 'ANGGA LESMANA',
   role: {
     en: 'Full-Stack Developer & System Analyst',
     id: 'Full-Stack Developer & System Analyst',
   },
-  location: 'Abianbase, Bali, Indonesia',
+  location: 'Bali, Indonesia',
   bio: {
     en: 'Full-Stack Developer & System Analyst based in Bali, crafting scalable web architectures, reliable APIs, and interactive digital experiences.',
     id: 'Full-Stack Developer & System Analyst berbasis di Bali yang merancang arsitektur web skalabel, API yang andal, serta pengalaman digital interaktif.',
