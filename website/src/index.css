@@ -5,17 +5,27 @@
 @layer base {
   html,
   body {
-    background-color: #0b0d12;
-    color: #f4f5f7;
+    background-color: #0c0c0c;
+    color: #ededea;
     scroll-behavior: auto;
     overflow-x: clip;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 }
 
-.editorial-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 96px 96px;
+@keyframes signalDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-signal-dash {
+  stroke-dasharray: 6 6;
+  animation: signalDash 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-signal-dash {
+    animation: none;
+  }
 }

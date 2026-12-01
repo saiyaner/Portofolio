@@ -1,6 +1,6 @@
 /**
  * Centralized owner profile & contact configuration.
- * Edit these values directly to update personal details, links, and CV path.
+ * Update any field below to customize identity, links, or CV path.
  */
 export const PROFILE = {
   fullName: 'Angga Lesmana',
@@ -10,9 +10,10 @@ export const PROFILE = {
     id: 'Full-Stack Developer & System Analyst',
   },
   location: 'Bali, Indonesia',
+  timezoneLabel: 'BALI · WITA',
   bio: {
-    en: 'Full-Stack Developer & System Analyst based in Bali, crafting scalable web architectures, reliable APIs, and interactive digital experiences.',
-    id: 'Full-Stack Developer & System Analyst berbasis di Bali yang merancang arsitektur web skalabel, API yang andal, serta pengalaman digital interaktif.',
+    en: 'Full-Stack Developer & System Analyst based in Bali, designing scalable system architectures, resilient APIs, and precision-crafted web interfaces.',
+    id: 'Full-Stack Developer & System Analyst berbasis di Bali yang merancang arsitektur sistem skalabel, API yang tangguh, dan antarmuka web yang presisi.',
   },
   availability: {
     isAvailable: true,
@@ -21,7 +22,7 @@ export const PROFILE = {
   },
   email: 'windahnurul65@gmail.com',
   githubUrl: 'https://github.com/saiyaner',
-  /** Optional: leave empty string '' to hide LinkedIn link in Contact & Footer */
+  /** Optional: leave empty ('') to keep LinkedIn hidden until ready */
   linkedinUrl: '',
   /** Place your PDF at website/public/cv.pdf or update this path */
   cvPath: '/cv.pdf',

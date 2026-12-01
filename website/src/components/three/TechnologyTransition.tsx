@@ -21,13 +21,61 @@ function easeInOutCubic(t: number): number {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
+function computeSceneCState(
+  tech: TechnologyItem,
+  idx: number,
+  isMobile: boolean
+): TransformState {
+  const showcaseX = isMobile ? 0 : 0.85;
+  const floatIdx = motionStore.techFloatIndex;
+  const dist = idx - floatIdx;
+  const absDist = Math.abs(dist);
+
+  if (absDist > 1.15) {
+    return {
+      pos: [tech.entryOffset[0] * 0.85, tech.entryOffset[1] * 0.85, tech.entryOffset[2] - 1.2],
+      rot: [0, 0, 0],
+      scale: 0.01,
+      opacity: 0,
+    };
+  }
+
+  const focus = 1 - easeInOutCubic(Math.min(1, absDist));
+  const dir = dist >= 0 ? 1 : -1;
+  const [ex, ey, ez] = tech.entryOffset;
+
+  return {
+    pos: [
+      THREE.MathUtils.lerp(ex * dir * 0.75, showcaseX, focus),
+      THREE.MathUtils.lerp(ey * 0.65, 0, focus),
+      THREE.MathUtils.lerp(ez - 0.6, 0.15, focus),
+    ],
+    rot: [THREE.MathUtils.lerp(dir * 0.95, 0.16, focus), THREE.MathUtils.lerp(dir * 0.18, -0.04, focus), 0],
+    scale: THREE.MathUtils.lerp(0.55, isMobile ? 0.95 : 1.12, focus),
+    opacity: focus,
+  };
+}
+
+function computeSceneDState(
+  tech: TechnologyItem,
+  isMobile: boolean
+): TransformState {
+  const [cx, cy, cz, cRotY] = tech.compositionSlot;
+  const mobileSpread = isMobile ? 0.68 : 1.0;
+  return {
+    pos: [cx * mobileSpread, cy * mobileSpread, cz],
+    rot: [0, cRotY, 0],
+    scale: isMobile ? 0.48 : 0.62,
+    opacity: 1,
+  };
+}
+
 function computeTransformForTech(
   tech: TechnologyItem,
   idx: number,
   isMobile: boolean
 ): TransformState {
   const scene = motionStore.scene;
-  const showcaseX = isMobile ? 0 : 0.85;
 
   // Scene A: Introduction (hero sculpture idx === 0)
   if (scene === 'A') {
@@ -43,7 +91,7 @@ function computeTransformForTech(
     };
   }
 
-  // Scene B: Object Transformation (hero sculpture shifts horizontally & rotates)
+  // Scene B: Object Transformation
   if (scene === 'B') {
     if (idx !== 0) {
       return { pos: tech.entryOffset, rot: [0, 0.5, 0], scale: 0.001, opacity: 0 };
@@ -61,55 +109,33 @@ function computeTransformForTech(
     };
   }
 
-  // Scene C: Technology Showcase across all 8 sculptures (PHP -> Rust -> Java -> Python -> Laravel -> Vue.js -> Docker -> Arch Linux)
-  if (scene === 'C') {
-    const floatIdx = motionStore.techFloatIndex;
-    const dist = idx - floatIdx;
-    const absDist = Math.abs(dist);
+  // Scene C & Scene D: Seamless continuous blend between Showcase and 8-Sculpture Constellation
+  if (scene === 'C' || scene === 'D') {
+    const blend = easeInOutCubic(motionStore.compositionBlend);
+    const cState = computeSceneCState(tech, idx, isMobile);
+    if (blend <= 0.001) return cState;
+    const dState = computeSceneDState(tech, isMobile);
+    if (blend >= 0.999) return dState;
 
-    if (absDist > 1.15) {
-      return { pos: tech.entryOffset, rot: [0, 0, 0], scale: 0.001, opacity: 0 };
-    }
-
-    const focus = 1 - easeInOutCubic(Math.min(1, absDist));
-    const dir = dist >= 0 ? 1 : -1;
-    const [ex, ey, ez] = tech.entryOffset;
-
-    const posX = THREE.MathUtils.lerp(ex * dir * 0.75, showcaseX, focus);
-    const posY = THREE.MathUtils.lerp(ey * 0.65, 0, focus);
-    const posZ = THREE.MathUtils.lerp(ez - 0.6, 0.15, focus);
-
-    const rotY = THREE.MathUtils.lerp(dir * 0.95, 0.16, focus);
-    const rotX = THREE.MathUtils.lerp(dir * 0.18, -0.04, focus);
-
-    return {
-      pos: [posX, posY, posZ],
-      rot: [rotX, rotY, 0],
-      scale: THREE.MathUtils.lerp(0.55, isMobile ? 0.95 : 1.12, focus),
-      opacity: focus,
-    };
-  }
-
-  // Scene D: Object Composition of all 8 sculptures
-  const [cx, cy, cz, cRotY] = tech.compositionSlot;
-  const mobileSpread = isMobile ? 0.68 : 1.0;
-
-  if (scene === 'D') {
-    const t = easeOutCubic(Math.min(1, motionStore.compositionProgress * 1.8 + 0.2));
-    const [ex, ey, ez] = tech.entryOffset;
     return {
       pos: [
-        THREE.MathUtils.lerp(ex * 0.9, cx * mobileSpread, t),
-        THREE.MathUtils.lerp(ey * 0.9, cy * mobileSpread, t),
-        THREE.MathUtils.lerp(ez - 1.2, cz, t),
+        THREE.MathUtils.lerp(cState.pos[0], dState.pos[0], blend),
+        THREE.MathUtils.lerp(cState.pos[1], dState.pos[1], blend),
+        THREE.MathUtils.lerp(cState.pos[2], dState.pos[2], blend),
       ],
-      rot: [0, THREE.MathUtils.lerp(cRotY * 2.0, cRotY, t), 0],
-      scale: THREE.MathUtils.lerp(0.45, isMobile ? 0.48 : 0.62, t),
-      opacity: 1,
+      rot: [
+        THREE.MathUtils.lerp(cState.rot[0], dState.rot[0], blend),
+        THREE.MathUtils.lerp(cState.rot[1], dState.rot[1], blend),
+        THREE.MathUtils.lerp(cState.rot[2], dState.rot[2], blend),
+      ],
+      scale: THREE.MathUtils.lerp(cState.scale, dState.scale, blend),
+      opacity: THREE.MathUtils.lerp(cState.opacity, dState.opacity, blend),
     };
   }
 
   // Scene E: Career Journey & Selected Projects (softly drift back)
+  const [cx, cy, cz, cRotY] = tech.compositionSlot;
+  const mobileSpread = isMobile ? 0.68 : 1.0;
   const t = easeInOutCubic(motionStore.outroProgress);
   return {
     pos: [
@@ -190,12 +216,13 @@ export function TechnologyTransition() {
 
   const scene = motionStore.scene;
   const activeIdx = motionStore.activeTechIndex;
+  const inCompBlend = motionStore.compositionBlend > 0.001;
 
-  // Preload & keep adjacent GLBs mounted in Scene C for zero pop-in
+  // Mount all 8 sculptures smoothly as soon as the C->D blend zone begins
   const shouldMount = (idx: number): boolean => {
     if (scene === 'A') return idx === 0;
     if (scene === 'B') return idx <= 1;
-    if (scene === 'C') return Math.abs(idx - activeIdx) <= 2;
+    if (scene === 'C' && !inCompBlend) return Math.abs(idx - activeIdx) <= 2;
     return true;
   };
 

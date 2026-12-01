@@ -8,6 +8,8 @@ export interface MotionStore {
   transformProgress: number;
   showcaseProgress: number;
   compositionProgress: number;
+  compositionBlend: number;
+  circleBlend: number;
   outroProgress: number;
   /** Current active scene derived from visible section */
   scene: SceneId;
@@ -34,6 +36,8 @@ export const motionStore: MotionStore = {
   transformProgress: 0,
   showcaseProgress: 0,
   compositionProgress: 0,
+  compositionBlend: 0,
+  circleBlend: 0,
   outroProgress: 0,
   scene: 'A',
   techFloatIndex: 0,

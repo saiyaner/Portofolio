@@ -1,4 +1,4 @@
-import { ProjectItem } from '../../data/technologies';
+import { ProjectItem } from '../../data/projects';
 
 interface ProjectPreviewProps {
   project: ProjectItem;
@@ -14,7 +14,7 @@ export function ProjectPreview({ project, className = '' }: ProjectPreviewProps)
   if (project.image) {
     return (
       <div
-        className={`relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0d12] ${className}`}
+        className={`relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0C0C0C] ${className}`}
       >
         <img
           src={project.image}
@@ -28,7 +28,7 @@ export function ProjectPreview({ project, className = '' }: ProjectPreviewProps)
 
   return (
     <div
-      className={`relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0d12] ${className}`}
+      className={`relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0C0C0C] ${className}`}
     >
       {/* Subtle accent glow */}
       <div
