@@ -16,6 +16,8 @@ export interface MotionStore {
   hoveredTechId: string | null;
   /** Whether the 3D canvas is visible in viewport */
   isSceneVisible: boolean;
+  /** Whether WebGL initialized successfully */
+  webglAvailable: boolean;
   /** User prefers-reduced-motion */
   reducedMotion: boolean;
 }
@@ -29,6 +31,7 @@ export const motionStore: MotionStore = {
   pointerY: 0,
   hoveredTechId: null,
   isSceneVisible: true,
+  webglAvailable: true,
   reducedMotion:
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,

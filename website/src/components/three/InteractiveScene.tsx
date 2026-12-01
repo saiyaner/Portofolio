@@ -4,7 +4,8 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { PointerController } from './PointerController';
 import { SceneCamera } from './SceneCamera';
 import { TechnologyTransition } from './TechnologyTransition';
-import { motionStore } from '../../state/motionStore';
+import { TECHNOLOGIES } from '../../data/technologies';
+import { motionStore, notifyMotionUI, subscribeMotion } from '../../state/motionStore';
 
 function isWebGLAvailable(): boolean {
   try {
@@ -19,13 +20,94 @@ function isWebGLAvailable(): boolean {
 }
 
 /**
+ * Editorial CSS/SVG fallback visual when WebGL is unavailable.
+ * Positioned on the right half on desktop so it never overlaps left-side showcase cards.
+ */
+function EditorialFallbackVisual() {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeMotion(() => setTick((t) => (t + 1) % 1000000));
+  }, []);
+
+  const activeTech = TECHNOLOGIES[motionStore.activeTechIndex] ?? TECHNOLOGIES[0];
+  const scene = motionStore.scene;
+
+  if (scene === 'E') return null;
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center md:justify-end md:pr-[12vw]"
+      aria-hidden="true"
+    >
+      <div className="relative flex h-64 w-64 items-center justify-center opacity-55 transition-all duration-700 md:h-80 md:w-80 md:opacity-85">
+        <div
+          className="absolute inset-0 rounded-full opacity-25 blur-3xl transition-colors duration-700"
+          style={{ backgroundColor: activeTech.accentColor }}
+        />
+        <svg viewBox="0 0 240 240" className="relative h-full w-full">
+          <defs>
+            <linearGradient id="fallback-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={activeTech.accentColor} stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.08" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="120"
+            cy="120"
+            r="96"
+            fill="none"
+            stroke="url(#fallback-ring)"
+            strokeWidth="1"
+            strokeDasharray="6 6"
+          />
+          <circle
+            cx="120"
+            cy="120"
+            r="68"
+            fill="#121620"
+            fillOpacity="0.55"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth="1"
+          />
+          <polygon
+            points="120,42 188,81 188,159 120,198 52,159 52,81"
+            fill="none"
+            stroke={activeTech.accentColor}
+            strokeOpacity="0.35"
+            strokeWidth="1.2"
+          />
+        </svg>
+        <div className="absolute flex flex-col items-center text-center">
+          <span
+            className="h-2.5 w-2.5 rounded-full transition-colors duration-500"
+            style={{ backgroundColor: activeTech.accentColor }}
+          />
+          <span className="mt-2 font-display text-xl font-bold tracking-tight text-[#f4f5f7]">
+            {scene === 'D' ? '08' : activeTech.name}
+          </span>
+          <span className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-[#a1a1aa]">
+            {scene === 'D' ? 'Stack Constellation' : activeTech.materialName}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Main 3D viewport wrapper with capped DPR, procedural studio Lightformers,
- * visibility-based frame pausing, and graceful WebGL fallback.
+ * visibility-based frame pausing, and editorial WebGL fallback.
  */
 export function InteractiveScene() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglSupported] = useState(() => isWebGLAvailable());
   const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    motionStore.webglAvailable = webglSupported;
+    notifyMotionUI();
+  }, [webglSupported]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -44,18 +126,7 @@ export function InteractiveScene() {
   }, []);
 
   if (!webglSupported) {
-    return (
-      <div className="fixed inset-0 -z-0 flex items-center justify-center bg-[#090a0d] pointer-events-none">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-4 text-center">
-          <p className="font-display text-sm uppercase tracking-widest text-white/70">
-            WebGL Unavailable
-          </p>
-          <p className="mt-1 text-xs text-white/45">
-            Displaying simplified editorial layout.
-          </p>
-        </div>
-      </div>
-    );
+    return <EditorialFallbackVisual />;
   }
 
   return (

@@ -2,11 +2,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TECHNOLOGIES } from '../../data/technologies';
-import {
-  deriveSceneFromProgress,
-  motionStore,
-  notifyMotionUI,
-} from '../../state/motionStore';
+import { motionStore, notifyMotionUI, SceneId } from '../../state/motionStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +13,7 @@ interface ScrollAnimationControllerProps {
 /**
  * Connects native page scrolling to the 3D timeline via GSAP ScrollTrigger.
  * Never hijacks scrolling; scrubs motionStore.scrollProgress smoothly and
- * only notifies React UI when discrete scene or technology index changes.
+ * syncs the active Scene (A-E) directly to the visible editorial sections.
  */
 export function ScrollAnimationController({
   containerRef,
@@ -26,59 +22,85 @@ export function ScrollAnimationController({
     const el = containerRef.current;
     if (!el) return;
 
+    const setScene = (nextScene: SceneId) => {
+      if (motionStore.scene !== nextScene) {
+        motionStore.scene = nextScene;
+        notifyMotionUI();
+      }
+    };
+
     const ctx = gsap.context(() => {
+      // Master timeline progress for 3D camera & sculpture interpolation
       ScrollTrigger.create({
         trigger: el,
         start: 'top top',
         end: 'bottom bottom',
         scrub: 1.1,
         onUpdate: (self) => {
-          const p = self.progress;
-          motionStore.scrollProgress = p;
+          motionStore.scrollProgress = self.progress;
+        },
+      });
 
-          const nextScene = deriveSceneFromProgress(p);
-          let nextTechIdx = motionStore.activeTechIndex;
+      // Exact section-to-scene synchronization for A, B, C, D, E HUD
+      const sceneTriggers: { selector: string; scene: SceneId }[] = [
+        { selector: '#intro', scene: 'A' },
+        { selector: '#transformation', scene: 'B' },
+        { selector: '#showcase', scene: 'C' },
+        { selector: '#composition', scene: 'D' },
+        { selector: '#career', scene: 'E' },
+        { selector: '#projects', scene: 'E' },
+        { selector: '#contact', scene: 'E' },
+      ];
 
-          if (p >= 0.28 && p < 0.66) {
-            const localP = (p - 0.28) / 0.38;
+      sceneTriggers.forEach(({ selector, scene }) => {
+        const target = document.querySelector(selector);
+        if (!target) return;
+        ScrollTrigger.create({
+          trigger: target,
+          start: 'top 55%',
+          end: 'bottom 45%',
+          onEnter: () => setScene(scene),
+          onEnterBack: () => setScene(scene),
+        });
+      });
+
+      // Technology Showcase scrub synced directly to #showcase scroll progress
+      const showcaseEl = document.querySelector('#showcase');
+      if (showcaseEl) {
+        ScrollTrigger.create({
+          trigger: showcaseEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.1,
+          onUpdate: (self) => {
+            const localP = self.progress;
             const floatIdx = Math.min(
               TECHNOLOGIES.length - 1,
               (localP / 0.86) * (TECHNOLOGIES.length - 1)
             );
             motionStore.techFloatIndex = floatIdx;
-            nextTechIdx = Math.round(floatIdx);
-          } else if (p < 0.28) {
-            motionStore.techFloatIndex = 0;
-            nextTechIdx = 0;
-          } else {
-            motionStore.techFloatIndex = TECHNOLOGIES.length - 1;
-            nextTechIdx = TECHNOLOGIES.length - 1;
-          }
-
-          if (
-            nextScene !== motionStore.scene ||
-            nextTechIdx !== motionStore.activeTechIndex
-          ) {
-            motionStore.scene = nextScene;
-            motionStore.activeTechIndex = nextTechIdx;
-            notifyMotionUI();
-          }
-        },
-      });
+            const nextTechIdx = Math.round(floatIdx);
+            if (nextTechIdx !== motionStore.activeTechIndex) {
+              motionStore.activeTechIndex = nextTechIdx;
+              notifyMotionUI();
+            }
+          },
+        });
+      }
 
       // Staggered typography reveal for Scene A introduction
       if (!motionStore.reducedMotion) {
         gsap.from('.stagger-intro', {
-          y: 28,
+          y: 24,
           opacity: 0,
-          duration: 0.9,
-          stagger: 0.12,
+          duration: 0.85,
+          stagger: 0.1,
           ease: 'power3.out',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
         });
       }
 
-      // Editorial section reveals on scroll (subtle transform without hiding text)
+      // Subtle transform reveal on scroll (never hides text at opacity 0)
       gsap.utils.toArray<HTMLElement>('.editorial-reveal').forEach((section) => {
         if (motionStore.reducedMotion) return;
         gsap.from(section, {
