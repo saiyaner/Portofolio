@@ -12,8 +12,8 @@ interface ScrollAnimationControllerProps {
 
 /**
  * Connects native page scrolling to the 3D timeline via GSAP ScrollTrigger.
- * Never hijacks scrolling; scrubs motionStore.scrollProgress smoothly and
- * syncs the active Scene (A-E) directly to the visible editorial sections.
+ * Each scene (A-E) scrubs its own section progress independently so the 3D
+ * choreography always matches the exact section visible in the viewport.
  */
 export function ScrollAnimationController({
   containerRef,
@@ -30,7 +30,7 @@ export function ScrollAnimationController({
     };
 
     const ctx = gsap.context(() => {
-      // Master timeline progress for 3D camera & sculpture interpolation
+      // Overall progress reference
       ScrollTrigger.create({
         trigger: el,
         start: 'top top',
@@ -41,39 +41,49 @@ export function ScrollAnimationController({
         },
       });
 
-      // Exact section-to-scene synchronization for A, B, C, D, E HUD
-      const sceneTriggers: { selector: string; scene: SceneId }[] = [
-        { selector: '#intro', scene: 'A' },
-        { selector: '#transformation', scene: 'B' },
-        { selector: '#showcase', scene: 'C' },
-        { selector: '#composition', scene: 'D' },
-        { selector: '#career', scene: 'E' },
-        { selector: '#projects', scene: 'E' },
-        { selector: '#contact', scene: 'E' },
-      ];
-
-      sceneTriggers.forEach(({ selector, scene }) => {
-        const target = document.querySelector(selector);
-        if (!target) return;
+      // Scene A: #intro
+      const introEl = document.querySelector('#intro');
+      if (introEl) {
         ScrollTrigger.create({
-          trigger: target,
-          start: 'top 55%',
+          trigger: introEl,
+          start: 'top top',
           end: 'bottom 45%',
-          onEnter: () => setScene(scene),
-          onEnterBack: () => setScene(scene),
+          scrub: 1.0,
+          onUpdate: (self) => {
+            motionStore.introProgress = self.progress;
+          },
+          onEnter: () => setScene('A'),
+          onEnterBack: () => setScene('A'),
         });
-      });
+      }
 
-      // Technology Showcase scrub synced directly to #showcase scroll progress
+      // Scene B: #transformation
+      const transformEl = document.querySelector('#transformation');
+      if (transformEl) {
+        ScrollTrigger.create({
+          trigger: transformEl,
+          start: 'top 65%',
+          end: 'bottom 40%',
+          scrub: 1.0,
+          onUpdate: (self) => {
+            motionStore.transformProgress = self.progress;
+          },
+          onEnter: () => setScene('B'),
+          onEnterBack: () => setScene('B'),
+        });
+      }
+
+      // Scene C: #showcase (all 8 technologies PHP -> Arch Linux complete inside this section)
       const showcaseEl = document.querySelector('#showcase');
       if (showcaseEl) {
         ScrollTrigger.create({
           trigger: showcaseEl,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1.1,
+          start: 'top 40%',
+          end: 'bottom 65%',
+          scrub: 1.0,
           onUpdate: (self) => {
             const localP = self.progress;
+            motionStore.showcaseProgress = localP;
             const floatIdx = Math.min(
               TECHNOLOGIES.length - 1,
               (localP / 0.86) * (TECHNOLOGIES.length - 1)
@@ -85,6 +95,51 @@ export function ScrollAnimationController({
               notifyMotionUI();
             }
           },
+          onEnter: () => setScene('C'),
+          onEnterBack: () => setScene('C'),
+        });
+      }
+
+      // Scene D: #composition (8-sculpture constellation)
+      const compositionEl = document.querySelector('#composition');
+      if (compositionEl) {
+        ScrollTrigger.create({
+          trigger: compositionEl,
+          start: 'top 65%',
+          end: 'bottom 40%',
+          scrub: 1.0,
+          onUpdate: (self) => {
+            motionStore.compositionProgress = self.progress;
+          },
+          onEnter: () => setScene('D'),
+          onEnterBack: () => setScene('D'),
+        });
+      }
+
+      // Scene E: #career, #projects, #contact (pull composition softly into background)
+      const careerEl = document.querySelector('#career');
+      if (careerEl) {
+        ScrollTrigger.create({
+          trigger: careerEl,
+          start: 'top 70%',
+          end: 'bottom 20%',
+          scrub: 1.0,
+          onUpdate: (self) => {
+            motionStore.outroProgress = self.progress;
+          },
+          onEnter: () => setScene('E'),
+          onEnterBack: () => setScene('E'),
+        });
+      }
+
+      const projectsEl = document.querySelector('#projects');
+      if (projectsEl) {
+        ScrollTrigger.create({
+          trigger: projectsEl,
+          start: 'top 60%',
+          end: 'bottom 20%',
+          onEnter: () => setScene('E'),
+          onEnterBack: () => setScene('E'),
         });
       }
 

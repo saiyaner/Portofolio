@@ -1,9 +1,15 @@
 export type SceneId = 'A' | 'B' | 'C' | 'D' | 'E';
 
 export interface MotionStore {
-  /** Normalized overall scroll progress [0..1] scrubbed by GSAP ScrollTrigger */
+  /** Normalized overall scroll progress [0..1] */
   scrollProgress: number;
-  /** Current active scene derived from scrollProgress */
+  /** Section-locked normalized progresses [0..1] */
+  introProgress: number;
+  transformProgress: number;
+  showcaseProgress: number;
+  compositionProgress: number;
+  outroProgress: number;
+  /** Current active scene derived from visible section */
   scene: SceneId;
   /** Continuous index [0..7] for Scene C technology showcase */
   techFloatIndex: number;
@@ -24,6 +30,11 @@ export interface MotionStore {
 
 export const motionStore: MotionStore = {
   scrollProgress: 0,
+  introProgress: 0,
+  transformProgress: 0,
+  showcaseProgress: 0,
+  compositionProgress: 0,
+  outroProgress: 0,
   scene: 'A',
   techFloatIndex: 0,
   activeTechIndex: 0,
@@ -47,12 +58,4 @@ export function subscribeMotion(listener: Listener): () => void {
 
 export function notifyMotionUI(): void {
   listeners.forEach((fn) => fn());
-}
-
-export function deriveSceneFromProgress(p: number): SceneId {
-  if (p < 0.14) return 'A';
-  if (p < 0.28) return 'B';
-  if (p < 0.66) return 'C';
-  if (p < 0.79) return 'D';
-  return 'E';
 }

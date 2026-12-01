@@ -24,71 +24,53 @@ function easeInOutCubic(t: number): number {
 function computeTransformForTech(
   tech: TechnologyItem,
   idx: number,
-  p: number,
   isMobile: boolean
 ): TransformState {
+  const scene = motionStore.scene;
   const showcaseX = isMobile ? 0 : 0.85;
 
-  // Scene A (0.00 -> 0.14) & Scene B (0.14 -> 0.28): Hero sculpture is idx === 0
-  if (p < 0.28) {
+  // Scene A: Introduction (hero sculpture idx === 0)
+  if (scene === 'A') {
     if (idx !== 0) {
-      return {
-        pos: tech.entryOffset,
-        rot: [0, 0.5, 0],
-        scale: 0.001,
-        opacity: 0,
-      };
+      return { pos: tech.entryOffset, rot: [0, 0.5, 0], scale: 0.001, opacity: 0 };
     }
+    const t = easeOutCubic(Math.min(1, motionStore.introProgress * 1.4 + 0.35));
+    return {
+      pos: [0, THREE.MathUtils.lerp(-0.2, 0.0, t), THREE.MathUtils.lerp(-0.6, 0.0, t)],
+      rot: [THREE.MathUtils.lerp(0.16, 0.04, t), THREE.MathUtils.lerp(-0.45, 0.12, t), 0],
+      scale: THREE.MathUtils.lerp(0.88, 1.12, t),
+      opacity: 1,
+    };
+  }
 
-    if (p < 0.14) {
-      const t = easeOutCubic(p / 0.14);
-      return {
-        pos: [0, THREE.MathUtils.lerp(-0.25, 0.0, t), THREE.MathUtils.lerp(-0.8, 0.0, t)],
-        rot: [THREE.MathUtils.lerp(0.18, 0.04, t), THREE.MathUtils.lerp(-0.55, 0.12, t), 0],
-        scale: THREE.MathUtils.lerp(0.82, 1.15, t),
-        opacity: 1,
-      };
+  // Scene B: Object Transformation (hero sculpture shifts horizontally & rotates)
+  if (scene === 'B') {
+    if (idx !== 0) {
+      return { pos: tech.entryOffset, rot: [0, 0.5, 0], scale: 0.001, opacity: 0 };
     }
-
-    // Scene B: Horizontal shift + axis rotation + scale change
-    const t = easeInOutCubic((p - 0.14) / 0.14);
+    const t = easeInOutCubic(motionStore.transformProgress);
     return {
       pos: [
         THREE.MathUtils.lerp(0, isMobile ? 0 : 1.15, t),
         THREE.MathUtils.lerp(0, 0.08, t),
         THREE.MathUtils.lerp(0, -0.25, t),
       ],
-      rot: [
-        THREE.MathUtils.lerp(0.04, -0.06, t),
-        THREE.MathUtils.lerp(0.12, 0.85, t),
-        0,
-      ],
-      scale: THREE.MathUtils.lerp(1.15, isMobile ? 0.88 : 0.96, t),
+      rot: [THREE.MathUtils.lerp(0.04, -0.06, t), THREE.MathUtils.lerp(0.12, 0.85, t), 0],
+      scale: THREE.MathUtils.lerp(1.12, isMobile ? 0.88 : 0.96, t),
       opacity: 1,
     };
   }
 
-  // Scene C (0.28 -> 0.66): Technology Showcase across 8 sculptures
-  // Reach the 8th item (Arch Linux) at 86% of Scene C so it gets full 3D dwell time before Scene D
-  if (p < 0.66) {
-    const localP = (p - 0.28) / 0.38; // 0..1
-    const floatIdx = Math.min(
-      TECHNOLOGIES.length - 1,
-      (localP / 0.86) * (TECHNOLOGIES.length - 1)
-    );
-    const dist = idx - floatIdx; // negative = already passed, positive = upcoming
+  // Scene C: Technology Showcase across all 8 sculptures (PHP -> Rust -> Java -> Python -> Laravel -> Vue.js -> Docker -> Arch Linux)
+  if (scene === 'C') {
+    const floatIdx = motionStore.techFloatIndex;
+    const dist = idx - floatIdx;
     const absDist = Math.abs(dist);
 
     if (absDist > 1.15) {
-      return {
-        pos: tech.entryOffset,
-        rot: [0, 0, 0],
-        scale: 0.001,
-        opacity: 0,
-      };
+      return { pos: tech.entryOffset, rot: [0, 0, 0], scale: 0.001, opacity: 0 };
     }
 
-    // Smooth bell curve visibility & directionally choreographed entry/exit
     const focus = 1 - easeInOutCubic(Math.min(1, absDist));
     const dir = dist >= 0 ? 1 : -1;
     const [ex, ey, ez] = tech.entryOffset;
@@ -108,27 +90,27 @@ function computeTransformForTech(
     };
   }
 
-  // Scene D (0.66 -> 0.79): Object Composition of all 8 sculptures
+  // Scene D: Object Composition of all 8 sculptures
   const [cx, cy, cz, cRotY] = tech.compositionSlot;
   const mobileSpread = isMobile ? 0.68 : 1.0;
 
-  if (p < 0.79) {
-    const t = easeOutCubic((p - 0.66) / 0.09);
+  if (scene === 'D') {
+    const t = easeOutCubic(Math.min(1, motionStore.compositionProgress * 1.8 + 0.2));
     const [ex, ey, ez] = tech.entryOffset;
     return {
       pos: [
-        THREE.MathUtils.lerp(ex * 1.15, cx * mobileSpread, t),
-        THREE.MathUtils.lerp(ey * 1.15, cy * mobileSpread, t),
-        THREE.MathUtils.lerp(ez - 1.5, cz, t),
+        THREE.MathUtils.lerp(ex * 0.9, cx * mobileSpread, t),
+        THREE.MathUtils.lerp(ey * 0.9, cy * mobileSpread, t),
+        THREE.MathUtils.lerp(ez - 1.2, cz, t),
       ],
-      rot: [0, THREE.MathUtils.lerp(cRotY * 2.2, cRotY, t), 0],
-      scale: THREE.MathUtils.lerp(0.35, isMobile ? 0.48 : 0.62, t),
-      opacity: THREE.MathUtils.lerp(0.2, 1, t),
+      rot: [0, THREE.MathUtils.lerp(cRotY * 2.0, cRotY, t), 0],
+      scale: THREE.MathUtils.lerp(0.45, isMobile ? 0.48 : 0.62, t),
+      opacity: 1,
     };
   }
 
-  // Career Journey & Scene E (0.79 -> 1.00): Pull away softly into background depth
-  const t = easeInOutCubic((p - 0.79) / 0.21);
+  // Scene E: Career Journey & Selected Projects (softly drift back)
+  const t = easeInOutCubic(motionStore.outroProgress);
   return {
     pos: [
       cx * mobileSpread * THREE.MathUtils.lerp(1, 1.15, t),
@@ -154,7 +136,7 @@ function ChoreographedSculpture({
   const initializedRef = useRef(false);
 
   useFrame((_, delta) => {
-    const state = computeTransformForTech(tech, index, motionStore.scrollProgress, isMobile);
+    const state = computeTransformForTech(tech, index, isMobile);
     const g = innerRef.current;
     if (!g) return;
 
