@@ -62,8 +62,8 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
           'Delivered 8 independently editable procedural material presets.',
         ],
         id: [
-          'Menekan ukuran aset tekstur sekitar ~65% melalui channel packing RGB ORM.',
-          'Menjaga rendering 60fps yang mulus dengan pembatasan DPR dan lazy loading aset.',
+          'Menekan ukuran aset tekstur sekitar ~65% melalui pengemasan kanal RGB ORM.',
+          'Menjaga rendering 60fps yang mulus dengan pembatasan DPR dan pemuatan aset bertahap.',
           'Menghasilkan 8 preset material prosedural yang dapat diedit secara independen.',
         ],
       },
@@ -98,7 +98,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       },
       architecture: {
         en: 'Modular Laravel domain services backed by PostgreSQL read replicas, Redis-backed job queues, and reproducible multi-stage Docker containers.',
-        id: 'Layanan domain modular berbasis Laravel dengan replika baca PostgreSQL, antrean job Redis, dan kontainer Docker multi-stage yang konsisten.',
+        id: 'Layanan domain modular berbasis Laravel dengan replika baca PostgreSQL, antrean tugas Redis, dan kontainer Docker multi-stage yang konsisten.',
       },
       impact: {
         en: [
@@ -130,7 +130,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     stack: ['Vue.js', 'TypeScript', 'Rust', 'Arch Linux'],
     summary: {
       en: 'Accessible interface primitives paired with WebAssembly layout solvers for fluid 60fps interactive data visualizations.',
-      id: 'Primitif antarmuka aksesibel yang dipadukan dengan solver tata letak WebAssembly untuk visualisasi data interaktif 60fps.',
+      id: 'Primitif antarmuka yang mudah diakses, dipadukan dengan solver tata letak WebAssembly untuk visualisasi data interaktif 60fps.',
     },
     caseStudy: {
       problem: {
@@ -175,7 +175,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     stack: ['Java', 'Rust', 'Docker', 'Python'],
     summary: {
       en: 'Low-overhead stream processor aggregating distributed trace spans across containerized clusters with deterministic memory bounds.',
-      id: 'Pemroses aliran data ringan yang mengagregasi trace terdistribusi lintas kluster kontainer dengan batas memori deterministik.',
+      id: 'Pemroses aliran data ringan yang mengagregasi pelacakan terdistribusi lintas klaster kontainer dengan batas memori terukur.',
     },
     caseStudy: {
       problem: {

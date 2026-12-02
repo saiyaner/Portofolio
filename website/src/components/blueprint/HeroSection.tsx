@@ -73,20 +73,28 @@ export function HeroSection() {
       {/* Bottom minimalist metadata strip */}
       <div className="hero-stagger mt-16 grid grid-cols-2 gap-6 border-t border-white/[0.08] pt-6 sm:grid-cols-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">Role</p>
-          <p className="mt-1 text-sm font-medium text-[#EDEDEA]">Full-Stack &amp; Analyst</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">
+            {t.hero.roleLabel}
+          </p>
+          <p className="mt-1 text-sm font-medium text-[#EDEDEA]">{t.hero.roleValue}</p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">Base</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">
+            {t.hero.baseLabel}
+          </p>
           <p className="mt-1 text-sm font-medium text-[#EDEDEA]">{PROFILE.location}</p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">Core Stack</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">
+            {t.hero.stackLabel}
+          </p>
           <p className="mt-1 text-sm font-medium text-[#EDEDEA]">Laravel · Vue · Rust</p>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">3D Craft</p>
-          <p className="mt-1 text-sm font-medium text-[#EDEDEA]">8 PBR Sculptures</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A3A39E]">
+            {t.hero.craftLabel}
+          </p>
+          <p className="mt-1 text-sm font-medium text-[#EDEDEA]">{t.hero.craftValue}</p>
         </div>
       </div>
     </section>

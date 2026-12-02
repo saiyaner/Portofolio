@@ -49,7 +49,7 @@ export const TECHNOLOGIES: TechnologyItem[] = [
     category: { en: 'Systems Language', id: 'Bahasa Sistem' },
     description: {
       en: 'Finished in matte titanium white ceramic-metal. Engineered for zero-cost abstractions, memory safety, and deterministic performance.',
-      id: 'Finishing keramik-metal putih titanium matte. Dirancang untuk abstraksi zero-cost, keamanan memori, dan performa deterministik.',
+      id: 'Finishing keramik-logam putih titanium matte. Dirancang untuk abstraksi efisien, keamanan memori, dan performa yang stabil.',
     },
     entryOffset: [3.2, -0.3, -1.0],
     compositionSlot: [-1.45, -0.95, 0.55, -0.2],
@@ -83,7 +83,7 @@ export const TECHNOLOGIES: TechnologyItem[] = [
     category: { en: 'Scripting & ML', id: 'Scripting & ML' },
     description: {
       en: 'Two-tone smooth satin enamel in cobalt blue and cadmium yellow. Drives data pipelines, procedural tooling, and machine learning workflows.',
-      id: 'Satin enamel dua warna biru kobalt dan kuning kadmium. Menggerakkan pipeline data, perkakas prosedural, dan alur kerja otomasi.',
+      id: 'Satin enamel dua warna biru kobalt dan kuning kadmium. Menggerakkan pipeline data, perkakas otomatis, dan alur kerja machine learning.',
     },
     entryOffset: [-2.8, -1.6, -1.0],
     compositionSlot: [1.35, -0.5, 0.35, -0.32],
@@ -117,7 +117,7 @@ export const TECHNOLOGIES: TechnologyItem[] = [
     category: { en: 'Frontend Framework', id: 'Framework Frontend' },
     description: {
       en: 'Dual-shade emerald and slate-green satin enamel. Reactive component architecture tailored for fluid, accessible user interfaces.',
-      id: 'Satin enamel dua nuansa hijau zamrud dan slate. Arsitektur komponen reaktif untuk antarmuka pengguna yang mulus dan aksesibel.',
+      id: 'Satin enamel dua nuansa hijau zamrud dan slate. Arsitektur komponen reaktif untuk antarmuka pengguna yang mulus dan mudah diakses.',
     },
     entryOffset: [0.0, -2.7, -1.2],
     compositionSlot: [-1.85, -0.15, -1.35, 0.22],

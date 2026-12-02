@@ -33,9 +33,9 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
         'OpenAPI contracts & edge-case verification',
       ],
       id: [
-        'Pemetaan proses bisnis & identifikasi bottleneck',
+        'Pemetaan proses bisnis & identifikasi hambatan',
         'Perancangan ERD ternormalisasi & batasan domain',
-        'Kontrak OpenAPI & verifikasi skenario edge-case',
+        'Kontrak OpenAPI & verifikasi skenario kasus batas',
       ],
     },
     stack: ['UML / ERD', 'OpenAPI', 'PostgreSQL', 'Domain Modeling'],
@@ -76,7 +76,7 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
       ],
       id: [
         'API multi-tenant & kontrol akses berbasis peran',
-        'Antrean job asinkron, caching & rate-limiting',
+        'Antrean tugas asinkron, caching & pembatasan trafik',
         'Worker berkinerja tinggi dengan Rust & Java',
       ],
     },
@@ -108,7 +108,7 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
     },
     summary: {
       en: 'Crafting accessible, component-driven interfaces and 60fps choreographed motion systems that respect WCAG contrast and device budgets.',
-      id: 'Merancang antarmuka berbasis komponen yang aksesibel serta sistem gerak 60fps yang memenuhi standar kontras WCAG dan efisiensi perangkat.',
+      id: 'Merancang antarmuka berbasis komponen yang mudah diakses serta sistem gerak 60fps yang memenuhi standar kontras WCAG dan efisiensi perangkat.',
     },
     deliverables: {
       en: [
@@ -159,9 +159,9 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
         'Structured telemetry, health checks & alerting',
       ],
       id: [
-        'Image Docker multi-stage & rilis tanpa downtime',
+        'Build Docker multi-stage & rilis tanpa downtime',
         'Konfigurasi sistem Arch Linux & otomasi skrip',
-        'Telemetri terstruktur, health check & alerting',
+        'Telemetri terstruktur, pemeriksaan kesehatan & peringatan sistem',
       ],
     },
     stack: ['Arch Linux', 'Docker', 'Nginx', 'CI/CD', 'Telemetry'],
@@ -169,17 +169,17 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
       {
         step: 'ENV',
         label: { en: 'Container Build', id: 'Build Kontainer' },
-        detail: { en: 'Deterministic multi-stage image', id: 'Image multi-stage deterministik' },
+        detail: { en: 'Deterministic multi-stage image', id: 'Build multi-stage yang konsisten' },
       },
       {
         step: 'RUN',
         label: { en: 'Orchestration', id: 'Orkestrasi' },
-        detail: { en: 'Zero-downtime health probes', id: 'Health probe tanpa downtime' },
+        detail: { en: 'Zero-downtime health probes', id: 'Pemantauan kesehatan tanpa downtime' },
       },
       {
         step: 'OBS',
         label: { en: 'Observability', id: 'Observabilitas' },
-        detail: { en: 'Bounded-memory trace logs', id: 'Log trace bermemori terukur' },
+        detail: { en: 'Bounded-memory trace logs', id: 'Log pelacakan bermemori terukur' },
       },
     ],
   },
